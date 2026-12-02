@@ -11,9 +11,10 @@ piernas de 2 días por semana. Esta app es su guía de movilidad para usar en el
 - `index.html`: la app completa. HTML + CSS + JS inline, sin dependencias ni build.
   - Los datos están en el array `Z` dentro del `<script>`: una entrada por zona
     (`id`, `name`, `color`, `time`, `when`, `lead`, `ex`, `tips`).
-  - Cada ejercicio en `ex` es `[nombre, dosis, cómo hacerlo, búsqueda en inglés]`.
-    La búsqueda en inglés arma los links a Google Imágenes y YouTube.
-  - La zona activa se refleja en el hash de la URL (`#lumbar`, `#cuadriceps`, `#munecas`, `#completo`).
+  - Cada ejercicio en `ex` es `[nombre, dosis, cómo hacerlo, búsqueda en inglés, id de YouTube]`.
+    La búsqueda en inglés arma el link a Google Imágenes. El id de YouTube se reproduce
+    embebido en un `<dialog>` dentro de la página (vacío = sin botón de video).
+  - La zona activa se refleja en el hash de la URL (`#lumbar`, `#cuadriceps`, `#munecas`, `#rodilla`, `#completo`).
   - Los ejercicios hechos se guardan en `localStorage` con la clave `mov-done` (solo en ese navegador).
 - `vercel.json`: config mínima para hosting estático.
 - `docs/rutina-piernas.md`: la rutina de fuerza de piernas (contexto para futuras páginas).

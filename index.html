@@ -39,7 +39,13 @@ nav button:focus-visible,a:focus-visible,label:focus-within{outline:3px solid va
 .dose{font-weight:600;color:var(--z);font-size:15px}
 .how{margin:2px 0 0;font-size:15px;color:var(--soft)}
 .acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.acts a,.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;font:600 15px Inter,sans-serif;text-decoration:none}
+.play{border:0;cursor:pointer;background:var(--z);color:#fff}
+dialog#vid{width:min(100% - 24px,820px);max-width:none;padding:0;border:0;border-radius:14px;background:#000;color:#fff;overflow:hidden}
+dialog#vid::backdrop{background:rgba(0,0,0,.75)}
+.vh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 6px 6px 16px;font:700 16px Archivo,sans-serif}
+.vh button{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:600 15px Inter,sans-serif;cursor:pointer}
+.vw{aspect-ratio:16/9;background:#000}.vw iframe{width:100%;height:100%;border:0;display:block}
+.acts a,.play,.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;font:600 15px Inter,sans-serif;text-decoration:none}
 .acts a{background:var(--z);color:#fff}
 .acts a.v{background:transparent;color:var(--ink);border:2px solid var(--line)}
 .chk{margin-left:auto;cursor:pointer;color:var(--soft)}
@@ -67,59 +73,74 @@ footer{color:var(--soft);font-size:13px}
   <div class="tips" id="tips"></div>
   <button class="reset" id="reset" type="button">Desmarcar todo</button>
 </main>
-<footer class="band">Las fotos y videos se abren en Google Imágenes y YouTube. Si un ejercicio duele de forma punzante, frená. Si el dolor dura más de dos semanas, baja a la pierna o viene con hormigueo, consultá con un kinesiólogo.</footer>
+<dialog id="vid" aria-labelledby="vt">
+  <div class="vh"><b id="vt"></b><button type="button" id="vx" aria-label="Cerrar video">Cerrar</button></div>
+  <div class="vw"><iframe id="vf" title="Video del ejercicio" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+</dialog>
+<footer class="band">Los videos se ven acá mismo; las fotos se abren en Google Imágenes. Si un ejercicio duele de forma punzante, frená. Si el dolor dura más de dos semanas, baja a la pierna o viene con hormigueo, consultá con un kinesiólogo.</footer>
 <script>
 {
 const Z=[
 {id:'lumbar',name:'Lumbar',color:'#6a2c91',time:'10–12 min',when:'Cuando la sientas cargada, hasta todos los días',
  lead:'Aflojás cadera y glúteos, y después activás suave el core para que la zona se sienta sostenida.',
  ex:[
- ['Respiración 90/90','2 rondas de 5 respiraciones','Boca arriba, piernas sobre un cajón con rodillas y cadera a 90°. Inflá la panza al inhalar y soltá el aire largo sintiendo la lumbar apoyada.','90 90 breathing supine legs on box'],
- ['Rodillas al pecho','30–45 seg','Boca arriba, abrazá las dos rodillas y llevalas suave al pecho. Podés balancearte de lado a lado.','knees to chest stretch'],
- ['Gato-camello','2×8 lentos','En cuadrupedia, redondeá la espalda mirando el ombligo y después hundila mirando adelante.','cat cow stretch'],
- ['Postura del niño con lateral','30 seg al centro + 30 por lado','Sentada sobre los talones, brazos adelante. Después llevá las manos a un costado y cambiá.','child pose side stretch'],
- ['Rotación lumbar acostada','8 por lado','Boca arriba, rodillas juntas, brazos en cruz. Dejá caer las rodillas a un lado sin despegar los hombros.','supine lumbar rotation stretch'],
- ['Flexor de cadera arrodillada','2×30 seg por lado','Una rodilla en el piso. Apretá el glúteo de atrás y llevá la cadera apenas adelante, sin arquear la espalda.','half kneeling hip flexor stretch'],
- ['Figura 4','30–45 seg por lado','Boca arriba, tobillo sobre la rodilla contraria, y llevá esa pierna al pecho tomándola de atrás del muslo.','supine figure four stretch'],
- ['Bird dog','2×6 por lado','En cuadrupedia, estirá brazo y pierna contraria, 2" arriba, sin girar la cadera.','bird dog exercise'],
- ['Dead bug','2×6 por lado','Boca arriba, brazos al techo y rodillas a 90°. Bajá brazo y pierna contraria lento, lumbar pegada al piso.','dead bug exercise']],
+ ['Respiración 90/90','2 rondas de 5 respiraciones','Boca arriba, piernas sobre un cajón con rodillas y cadera a 90°. Inflá la panza al inhalar y soltá el aire largo sintiendo la lumbar apoyada.','90 90 breathing supine legs on box','QdkE6Tdgpvk'],
+ ['Rodillas al pecho','30–45 seg','Boca arriba, abrazá las dos rodillas y llevalas suave al pecho. Podés balancearte de lado a lado.','knees to chest stretch','o8gAyDUh2bs'],
+ ['Gato-camello','2×8 lentos','En cuadrupedia, redondeá la espalda mirando el ombligo y después hundila mirando adelante.','cat cow stretch','1Y0YjXS9sKI'],
+ ['Postura del niño con lateral','30 seg al centro + 30 por lado','Sentada sobre los talones, brazos adelante. Después llevá las manos a un costado y cambiá.','child pose side stretch','2FMOcD_jY5A'],
+ ['Rotación lumbar acostada','8 por lado','Boca arriba, rodillas juntas, brazos en cruz. Dejá caer las rodillas a un lado sin despegar los hombros.','supine lumbar rotation stretch','VK75m-l3RSY'],
+ ['Flexor de cadera arrodillada','2×30 seg por lado','Una rodilla en el piso. Apretá el glúteo de atrás y llevá la cadera apenas adelante, sin arquear la espalda.','half kneeling hip flexor stretch','bnVfloe6yTo'],
+ ['Figura 4','30–45 seg por lado','Boca arriba, tobillo sobre la rodilla contraria, y llevá esa pierna al pecho tomándola de atrás del muslo.','supine figure four stretch','xVq2-g_leTI'],
+ ['Bird dog','2×6 por lado','En cuadrupedia, estirá brazo y pierna contraria, 2" arriba, sin girar la cadera.','bird dog exercise','xEDnlOxeJH4'],
+ ['Dead bug','2×6 por lado','Boca arriba, brazos al techo y rodillas a 90°. Bajá brazo y pierna contraria lento, lumbar pegada al piso.','dead bug exercise','GbSC02oU3To']],
  tips:['Caminar 10–15 minutos suele aliviar más que el reposo total.','Calor local unos 15 minutos ayuda a aflojar.','En el box, si está cargada: bajá el peso en peso muerto, swings y good mornings unos días.']},
 {id:'cuadriceps',name:'Cuádriceps',color:'#d9442b',time:'8–10 min',when:'Después del Día A o de WODs con mucha pierna',
  lead:'Primero soltás el músculo con movimiento y foam roller, después estirás.',
  ex:[
- ['Bici o remo suave','5 min','Ritmo tranquilo, como para poder charlar.','easy assault bike cool down'],
- ['Foam roller de cuádriceps','60–90 seg por pierna','Boca abajo, rodá lento de arriba de la rodilla a la cadera. En un punto tenso, frená y doblá y estirá la rodilla.','foam roller quads'],
- ['Foam roller lateral del muslo','45–60 seg por pierna','De costado, apenas girada al piso. Apoyá la otra pierna adelante para regular el peso.','foam roll vastus lateralis outer thigh'],
- ['Couch stretch','2×45–60 seg por lado','Rodilla de atrás en el piso pegada a la pared, empeine en la pared. Apretá el glúteo y subí el torso de a poco.','couch stretch'],
- ['Cuádriceps de pie','30 seg por lado','Talón al glúteo, rodillas juntas y cadera hacia adelante.','standing quad stretch'],
- ['Sentadilla profunda sostenida','2×30–45 seg','Sentadilla completa con talones apoyados. Agarrate de un rack si hace falta.','deep squat hold'],
- ['Isquios acostada con banda','30 seg por lado','Boca arriba, banda en el pie, subí la pierna estirada.','supine hamstring stretch with band']],
- tips:['No hagas foam roller sobre la rodilla ni el tendón, solo sobre el músculo.','Si duele debajo de la rótula, puede ser el tendón: bajá el volumen de sentadilla y, si sigue, consultá.']},
+ ['Bici o remo suave','5 min','Ritmo tranquilo, como para poder charlar.','easy assault bike cool down',''],
+ ['Foam roller de cuádriceps','60–90 seg por pierna','Boca abajo, rodá lento de arriba de la rodilla a la cadera. En un punto tenso, frená y doblá y estirá la rodilla.','foam roller quads','1XzS9y-vJD8'],
+ ['Foam roller lateral del muslo','45–60 seg por pierna','De costado, apenas girada al piso. Apoyá la otra pierna adelante para regular el peso.','foam roll vastus lateralis outer thigh','Nzn1y_xR-d0'],
+ ['Couch stretch','2×45–60 seg por lado','Rodilla de atrás en el piso pegada a la pared, empeine en la pared. Apretá el glúteo y subí el torso de a poco.','couch stretch','Fg-lwNBzVV8'],
+ ['Cuádriceps de pie','30 seg por lado','Talón al glúteo, rodillas juntas y cadera hacia adelante.','standing quad stretch','aNXGOpP37CY'],
+ ['Sentadilla profunda sostenida','2×30–45 seg','Sentadilla completa con talones apoyados. Agarrate de un rack si hace falta.','deep squat hold','D3zYzIlbjXM'],
+ ['Isquios acostada con banda','30 seg por lado','Boca arriba, banda en el pie, subí la pierna estirada.','supine hamstring stretch with band','b1dIAgHZu5E']],
+ tips:['No hagas foam roller sobre la rodilla ni el tendón, solo sobre el músculo.','Si duele debajo de la rótula, puede ser el tendón: primero bajá series y repeticiones de sentadilla y saltos; si molesta con la carga, bajá también 10–20 % el peso. Sumá la sección Rodilla y, si sigue, consultá.']},
+{id:'rodilla',name:'Rodilla',color:'#0f7a68',time:'12–15 min',when:'Si duele debajo de la rótula, 3–4 veces por semana (los isométricos también antes de entrenar)',
+ lead:'Para el tendón rotuliano: cargarlo de a poco lo fortalece, el reposo total no. Primero isométricos que calman el dolor, después fuerza lenta.',
+ ex:[
+ ['Sentadilla española con banda','5×45 seg, 1 min de pausa','Banda gruesa atada a un rack, pasada por detrás de las rodillas. Alejate hasta que tense, tibias verticales, y bajá a media sentadilla con el torso alto. Sostené.','spanish squat band','szTHOnCwZpc'],
+ ['Sentadilla en pared','4×45 seg','Espalda en la pared, rodillas a 60–90° según tolere. Si no tenés banda gruesa, reemplaza a la sentadilla española.','wall sit isometric','-g574URndVA'],
+ ['Extensión de rodilla isométrica con bandita','5×30–45 seg por pierna','Sentada en un banco, bandita del tobillo a la pata del banco. Estirá la rodilla hasta tensar y sostené empujando, sin patear.','isometric knee extension band','w4-Cs6vzBX4'],
+ ['Extensión terminal de rodilla con bandita','3×15 por pierna','Bandita atada a un rack a la altura de la rodilla, por detrás de ella. Rodilla apenas flexionada, estirala del todo apretando el cuádriceps 2".','banded terminal knee extension','_WxgNWBRd3Y'],
+ ['Puente de glúteo con minibanda','3×12','Minibanda arriba de las rodillas. Empujá las rodillas afuera, subí la cadera y apretá el glúteo 2" arriba.','banded glute bridge','p7cFEtMC68g'],
+ ['Sentadilla en declive lenta','3×10, 3" bajando','Talones sobre un disco o tabla inclinada. Bajá en 3 segundos hasta donde tolere y subí normal. Sumá peso cuando ya no moleste.','decline squat patellar tendon','aBqRrxxKois'],
+ ['Step-down lateral','3×8 por pierna','De costado sobre un cajón bajo, bajá el talón de afuera lento hasta tocar el piso. Rodilla alineada con el pie, sin que se vaya adentro.','eccentric lateral step down','MMETQ2b8rc4']],
+ tips:['Regla del dolor: hasta 3 de 10 durante el ejercicio está bien, siempre que a la mañana siguiente no esté peor.','Mientras molesta, bajá saltos, box jumps y sentadilla profunda pesada; volvé de a poco.','Los isométricos antes de entrenar suelen bajar el dolor por un rato.','Consultá si se hincha, se traba, duele de noche o no mejora en 4–6 semanas.']},
 {id:'munecas',name:'Muñecas',color:'#2557c9',time:'6–8 min',when:'Antes de cleans, front squat o handstands, y cuando estén cargadas',
  lead:'Movilidad más un poco de fuerza: una muñeca fuerte se sobrecarga menos.',
  ex:[
- ['Círculos de muñeca','10 por lado','Círculos amplios y lentos en los dos sentidos.','wrist circles warm up'],
- ['Balanceo con palmas apoyadas','10 adelante y atrás','En cuadrupedia, palmas en el piso. Llevá el peso adelante y atrás; repetí con los dedos hacia los costados.','quadruped wrist rocks'],
- ['Estiramiento de flexores','2×30 seg','En cuadrupedia, dedos apuntando a las rodillas, palmas apoyadas. Llevá la cadera atrás.','kneeling wrist flexor stretch fingers facing knees'],
- ['Estiramiento de extensores','2×20–30 seg','Dorso de las manos en el piso, dedos hacia las rodillas. Es intenso: de a poco.','kneeling wrist extensor stretch back of hand'],
- ['Pelota o rolo en antebrazo','60 seg por brazo','Rodá la parte de adentro y la de afuera, frenando en los puntos tensos.','lacrosse ball forearm release'],
- ['Flexión y extensión con mancuerna','2×15 cada una','Antebrazo en el muslo, muñeca afuera de la rodilla. Subí y bajá lento con 1–2 kg.','wrist curl and reverse wrist curl dumbbell'],
- ['Pronación y supinación','2×10 por lado','Mancuerna tomada de un extremo, como un martillo. Girá la mano lento a cada lado.','dumbbell pronation supination']],
+ ['Círculos de muñeca','10 por lado','Círculos amplios y lentos en los dos sentidos.','wrist circles warm up','wRSk1_C6yOM'],
+ ['Balanceo con palmas apoyadas','10 adelante y atrás','En cuadrupedia, palmas en el piso. Llevá el peso adelante y atrás; repetí con los dedos hacia los costados.','quadruped wrist rocks','RIzGxbOPkVc'],
+ ['Estiramiento de flexores','2×30 seg','En cuadrupedia, dedos apuntando a las rodillas, palmas apoyadas. Llevá la cadera atrás.','kneeling wrist flexor stretch fingers facing knees','AxqumgNBTy8'],
+ ['Estiramiento de extensores','2×20–30 seg','Dorso de las manos en el piso, dedos hacia las rodillas. Es intenso: de a poco.','kneeling wrist extensor stretch back of hand','XCXrYDFcAdM'],
+ ['Pelota o rolo en antebrazo','60 seg por brazo','Rodá la parte de adentro y la de afuera, frenando en los puntos tensos.','lacrosse ball forearm release','PO4cBWtImuk'],
+ ['Flexión y extensión con mancuerna','2×15 cada una','Antebrazo en el muslo, muñeca afuera de la rodilla. Subí y bajá lento con 1–2 kg.','wrist curl and reverse wrist curl dumbbell','04u4uGk3Ia8'],
+ ['Pronación y supinación','2×10 por lado','Mancuerna tomada de un extremo, como un martillo. Girá la mano lento a cada lado.','dumbbell pronation supination','9XVf_yGLXNk']],
  tips:['En el front rack, dejá la barra en los dedos y levantá los codos.','Usá muñequeras para front squat pesado y handstands, no para todo.','Consultá si hay dolor puntual en un hueso, hinchazón o pérdida de fuerza para agarrar.']},
 {id:'completo',name:'Cuerpo completo',color:'#1d1b24',time:'12–15 min',when:'Días de descanso o al final del entrenamiento',
  lead:'Las posiciones que más pide el CrossFit: sentadilla profunda, overhead y rotación de la espalda alta.',
  ex:[
- ['Gato-camello','8 lentos','Redondeá y hundí la espalda, vértebra por vértebra.','cat cow stretch'],
- ['Thread the needle','8 por lado','En cuadrupedia, pasá un brazo por debajo del otro y después abrilo al techo.','thread the needle stretch'],
- ['Perro boca abajo a cobra','6','Desde perro boca abajo, bajá la cadera y abrí el pecho. Volvé.','downward dog to cobra'],
- ["World's greatest stretch",'5 por lado','Estocada, codo hacia el tobillo, después girá y llevá el brazo al techo.','worlds greatest stretch'],
- ['Transiciones 90/90','8 por lado','Sentada con las piernas a 90°, girá las rodillas al otro lado con el torso alto.','90 90 hip switches'],
- ['Rodilla a la pared','10 por lado','Llevá la rodilla a la pared sin despegar el talón. Clave para el clean.','knee to wall ankle mobility'],
- ['Cossack squat','6 por lado','Piernas abiertas, bajá a un lado con el talón apoyado y la otra pierna estirada.','cossack squat'],
- ['Sentadilla profunda con rotación','5 por lado','En sentadilla, una mano al piso y la otra al techo, girando el torso.','deep squat thoracic rotation'],
- ['Pancake','45–60 seg','Piernas abiertas y estiradas, torso adelante desde la cadera con la espalda larga.','pancake stretch'],
- ['Dislocaciones de hombro con PVC','10','Agarre ancho, pasá el PVC por arriba hacia atrás y volvé con brazos estirados.','pvc shoulder pass through'],
- ['Dorsal en rack o banco','2×30 seg','Manos en el rack, cadera atrás y pecho hacia el piso.','lat stretch on bench']],
+ ['Gato-camello','8 lentos','Redondeá y hundí la espalda, vértebra por vértebra.','cat cow stretch','1Y0YjXS9sKI'],
+ ['Thread the needle','8 por lado','En cuadrupedia, pasá un brazo por debajo del otro y después abrilo al techo.','thread the needle stretch','SkQhKf74nZk'],
+ ['Perro boca abajo a cobra','6','Desde perro boca abajo, bajá la cadera y abrí el pecho. Volvé.','downward dog to cobra','3x0CjmxEb08'],
+ ["World's greatest stretch",'5 por lado','Estocada, codo hacia el tobillo, después girá y llevá el brazo al techo.','worlds greatest stretch','-CiWQ2IvY34'],
+ ['Transiciones 90/90','8 por lado','Sentada con las piernas a 90°, girá las rodillas al otro lado con el torso alto.','90 90 hip switches','m51AZSXMvEA'],
+ ['Rodilla a la pared','10 por lado','Llevá la rodilla a la pared sin despegar el talón. Clave para el clean.','knee to wall ankle mobility','ElrpduJn92Y'],
+ ['Cossack squat','6 por lado','Piernas abiertas, bajá a un lado con el talón apoyado y la otra pierna estirada.','cossack squat','nLNqEQ4B6XI'],
+ ['Sentadilla profunda con rotación','5 por lado','En sentadilla, una mano al piso y la otra al techo, girando el torso.','deep squat thoracic rotation','enThal66tUs'],
+ ['Pancake','45–60 seg','Piernas abiertas y estiradas, torso adelante desde la cadera con la espalda larga.','pancake stretch','b0kCd4L20V8'],
+ ['Dislocaciones de hombro con PVC','10','Agarre ancho, pasá el PVC por arriba hacia atrás y volvé con brazos estirados.','pvc shoulder pass through','YW20zO__f_c'],
+ ['Dorsal en rack o banco','2×30 seg','Manos en el rack, cadera atrás y pecho hacia el piso.','lat stretch on bench','6Fc0u9xPkL8']],
  tips:['Con poco tiempo, hacé 2, 4, 6 y 10: son los que más se notan en el snatch y el clean.','Rinde más en caliente: al final del entrenamiento o después de 5 minutos de bici.']}
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -140,7 +161,7 @@ const render=()=>{
   document.getElementById('list').innerHTML=z.ex.map((e,i)=>{
     const k=z.id+i,on=!!done[k];
     return `<article class="st${on?' done':''}"><div class="n">${i+1}</div><h2>${esc(e[0])}</h2><div class="dose">${esc(e[1])}</div><p class="how">${esc(e[2])}</p>
-    <div class="acts"><a href="https://www.google.com/search?tbm=isch&q=${q(e[3])}" target="_blank" rel="noopener">Fotos</a><a class="v" href="https://www.youtube.com/results?search_query=${q(e[3])}" target="_blank" rel="noopener">Video</a>
+    <div class="acts">${e[4]?`<button type="button" class="play" data-v="${esc(e[4])}" data-t="${esc(e[0])}">Ver video</button>`:''}<a class="v" href="https://www.google.com/search?tbm=isch&q=${q(e[3])}" target="_blank" rel="noopener">Fotos</a>
     <label class="chk"><input type="checkbox" id="c-${k}" data-k="${k}"${on?' checked':''}>Hecho</label></div></article>`}).join('');
   document.getElementById('tips').innerHTML=`<h3>Tips</h3><ul>${z.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
   const n=z.ex.filter((e,i)=>done[z.id+i]).length;
@@ -149,6 +170,14 @@ const render=()=>{
 };
 nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.id;try{history.replaceState(null,'','#'+cur)}catch(x){}render();window.scrollTo({top:0})});
 document.getElementById('list').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;if(e.target.checked)done[k]=1;else delete done[k];save();render()});
+const dlg=document.getElementById('vid'),fr=document.getElementById('vf');
+document.getElementById('list').addEventListener('click',e=>{const b=e.target.closest('.play');if(!b)return;
+  document.getElementById('vt').textContent=b.dataset.t;
+  fr.src=`https://www.youtube-nocookie.com/embed/${encodeURIComponent(b.dataset.v)}?autoplay=1&playsinline=1&rel=0&modestbranding=1`;
+  dlg.showModal()});
+document.getElementById('vx').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+dlg.addEventListener('close',()=>{fr.src='about:blank'});
 document.getElementById('reset').addEventListener('click',()=>{const z=cur;Object.keys(done).forEach(k=>{if(k.startsWith(z))delete done[k]});save();render()});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(Z.some(z=>z.id===h)){cur=h;render()}});
 render();
