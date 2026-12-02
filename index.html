@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Movilidad con ejemplos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a gym card she opens between sets, calm and clear
+   IDEA the laminated mobility card pinned to the box wall: a colour band per zone, numbered stations
+   PICTURE the list itself: big numbered stations with tick-off, photo and video buttons
+   COLOUR white ground, ink #15131c, zone colours: lumbar plum, cuadriceps coral, muñecas blue, cuerpo completo ink
+   TYPE Archivo 800 for titles and numbers + Inter for text
+   LAYOUT title, zone tabs as a sticky row, then the stations in one column (two on wide screens) */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121117);--ink:light-dark(#15131c,#f1eff6);--soft:light-dark(#5d5a68,#b6b2c4);--line:light-dark(#e6e3ec,#2a2833);--card:light-dark(#faf9fc,#1a1921);--z:#6a2c91}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}
+header.band{background:var(--z);color:#fff;transition:background .3s}
+h1{font:800 clamp(32px,6vw,50px)/1.05 Archivo,Inter,sans-serif;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+header p{margin:0;max-width:62ch;opacity:.92}
+.prog{margin-top:18px;display:flex;align-items:center;gap:12px;font-weight:600}
+.bar{flex:1;max-width:320px;height:10px;border-radius:5px;background:rgba(255,255,255,.25);overflow:hidden}
+.bar i{display:block;height:100%;background:#fff;width:0;transition:width .3s}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:8px;padding:10px max(5vw,16px);overflow-x:auto}
+nav button{flex:none;font:600 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+nav button[aria-pressed=true]{background:var(--z);border-color:var(--z);color:#fff}
+nav button:focus-visible,a:focus-visible,label:focus-within{outline:3px solid var(--z);outline-offset:2px}
+.intro{display:flex;flex-wrap:wrap;gap:8px 24px;color:var(--soft);font-size:15px;margin-bottom:18px}
+.intro b{color:var(--ink)}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:14px;max-width:1240px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 14px}
+.st.done{opacity:.55}
+.n{grid-row:span 3;font:800 40px/1 Archivo,sans-serif;color:var(--z)}
+.st h2{font:700 19px/1.2 Archivo,sans-serif;margin:0}
+.dose{font-weight:600;color:var(--z);font-size:15px}
+.how{margin:2px 0 0;font-size:15px;color:var(--soft)}
+.acts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.acts a,.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;font:600 15px Inter,sans-serif;text-decoration:none}
+.acts a{background:var(--z);color:#fff}
+.acts a.v{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.chk{margin-left:auto;cursor:pointer;color:var(--soft)}
+.chk input{width:22px;height:22px;accent-color:var(--z)}
+.tips{max-width:1240px;margin-top:22px;border-top:1px solid var(--line);padding-top:14px}
+.tips h3{font:700 18px Archivo,sans-serif;margin:0 0 6px}
+.tips ul{margin:0;padding-left:20px;color:var(--soft)}
+.tips li{margin:4px 0}
+.reset{margin-top:16px;font:600 14px Inter,sans-serif;background:none;border:0;color:var(--soft);text-decoration:underline;cursor:pointer;min-height:44px}
+footer{color:var(--soft);font-size:13px}
+@media(max-width:600px){.st{grid-template-columns:40px minmax(0,1fr)}.n{font-size:32px}.chk{margin-left:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1 id="t">Movilidad y descarga</h1>
+  <p id="d">Elegí la zona, seguí los ejercicios en orden y tocá <b>Fotos</b> o <b>Video</b> para ver cómo se hace cada uno.</p>
+  <div class="prog"><div class="bar"><i id="pb"></i></div><span id="pt">0 de 0</span></div>
+</header>
+<nav id="nav" aria-label="Zonas"></nav>
+<main class="band">
+  <div class="intro" id="intro"></div>
+  <div class="list" id="list"></div>
+  <div class="tips" id="tips"></div>
+  <button class="reset" id="reset" type="button">Desmarcar todo</button>
+</main>
+<footer class="band">Las fotos y videos se abren en Google Imágenes y YouTube. Si un ejercicio duele de forma punzante, frená. Si el dolor dura más de dos semanas, baja a la pierna o viene con hormigueo, consultá con un kinesiólogo.</footer>
+<script>
+{
+const Z=[
+{id:'lumbar',name:'Lumbar',color:'#6a2c91',time:'10–12 min',when:'Cuando la sientas cargada, hasta todos los días',
+ lead:'Aflojás cadera y glúteos, y después activás suave el core para que la zona se sienta sostenida.',
+ ex:[
+ ['Respiración 90/90','2 rondas de 5 respiraciones','Boca arriba, piernas sobre un cajón con rodillas y cadera a 90°. Inflá la panza al inhalar y soltá el aire largo sintiendo la lumbar apoyada.','90 90 breathing supine legs on box'],
+ ['Rodillas al pecho','30–45 seg','Boca arriba, abrazá las dos rodillas y llevalas suave al pecho. Podés balancearte de lado a lado.','knees to chest stretch'],
+ ['Gato-camello','2×8 lentos','En cuadrupedia, redondeá la espalda mirando el ombligo y después hundila mirando adelante.','cat cow stretch'],
+ ['Postura del niño con lateral','30 seg al centro + 30 por lado','Sentada sobre los talones, brazos adelante. Después llevá las manos a un costado y cambiá.','child pose side stretch'],
+ ['Rotación lumbar acostada','8 por lado','Boca arriba, rodillas juntas, brazos en cruz. Dejá caer las rodillas a un lado sin despegar los hombros.','supine lumbar rotation stretch'],
+ ['Flexor de cadera arrodillada','2×30 seg por lado','Una rodilla en el piso. Apretá el glúteo de atrás y llevá la cadera apenas adelante, sin arquear la espalda.','half kneeling hip flexor stretch'],
+ ['Figura 4','30–45 seg por lado','Boca arriba, tobillo sobre la rodilla contraria, y llevá esa pierna al pecho tomándola de atrás del muslo.','supine figure four stretch'],
+ ['Bird dog','2×6 por lado','En cuadrupedia, estirá brazo y pierna contraria, 2" arriba, sin girar la cadera.','bird dog exercise'],
+ ['Dead bug','2×6 por lado','Boca arriba, brazos al techo y rodillas a 90°. Bajá brazo y pierna contraria lento, lumbar pegada al piso.','dead bug exercise']],
+ tips:['Caminar 10–15 minutos suele aliviar más que el reposo total.','Calor local unos 15 minutos ayuda a aflojar.','En el box, si está cargada: bajá el peso en peso muerto, swings y good mornings unos días.']},
+{id:'cuadriceps',name:'Cuádriceps',color:'#d9442b',time:'8–10 min',when:'Después del Día A o de WODs con mucha pierna',
+ lead:'Primero soltás el músculo con movimiento y foam roller, después estirás.',
+ ex:[
+ ['Bici o remo suave','5 min','Ritmo tranquilo, como para poder charlar.','easy assault bike cool down'],
+ ['Foam roller de cuádriceps','60–90 seg por pierna','Boca abajo, rodá lento de arriba de la rodilla a la cadera. En un punto tenso, frená y doblá y estirá la rodilla.','foam roller quads'],
+ ['Foam roller lateral del muslo','45–60 seg por pierna','De costado, apenas girada al piso. Apoyá la otra pierna adelante para regular el peso.','foam roll vastus lateralis outer thigh'],
+ ['Couch stretch','2×45–60 seg por lado','Rodilla de atrás en el piso pegada a la pared, empeine en la pared. Apretá el glúteo y subí el torso de a poco.','couch stretch'],
+ ['Cuádriceps de pie','30 seg por lado','Talón al glúteo, rodillas juntas y cadera hacia adelante.','standing quad stretch'],
+ ['Sentadilla profunda sostenida','2×30–45 seg','Sentadilla completa con talones apoyados. Agarrate de un rack si hace falta.','deep squat hold'],
+ ['Isquios acostada con banda','30 seg por lado','Boca arriba, banda en el pie, subí la pierna estirada.','supine hamstring stretch with band']],
+ tips:['No hagas foam roller sobre la rodilla ni el tendón, solo sobre el músculo.','Si duele debajo de la rótula, puede ser el tendón: bajá el volumen de sentadilla y, si sigue, consultá.']},
+{id:'munecas',name:'Muñecas',color:'#2557c9',time:'6–8 min',when:'Antes de cleans, front squat o handstands, y cuando estén cargadas',
+ lead:'Movilidad más un poco de fuerza: una muñeca fuerte se sobrecarga menos.',
+ ex:[
+ ['Círculos de muñeca','10 por lado','Círculos amplios y lentos en los dos sentidos.','wrist circles warm up'],
+ ['Balanceo con palmas apoyadas','10 adelante y atrás','En cuadrupedia, palmas en el piso. Llevá el peso adelante y atrás; repetí con los dedos hacia los costados.','quadruped wrist rocks'],
+ ['Estiramiento de flexores','2×30 seg','En cuadrupedia, dedos apuntando a las rodillas, palmas apoyadas. Llevá la cadera atrás.','kneeling wrist flexor stretch fingers facing knees'],
+ ['Estiramiento de extensores','2×20–30 seg','Dorso de las manos en el piso, dedos hacia las rodillas. Es intenso: de a poco.','kneeling wrist extensor stretch back of hand'],
+ ['Pelota o rolo en antebrazo','60 seg por brazo','Rodá la parte de adentro y la de afuera, frenando en los puntos tensos.','lacrosse ball forearm release'],
+ ['Flexión y extensión con mancuerna','2×15 cada una','Antebrazo en el muslo, muñeca afuera de la rodilla. Subí y bajá lento con 1–2 kg.','wrist curl and reverse wrist curl dumbbell'],
+ ['Pronación y supinación','2×10 por lado','Mancuerna tomada de un extremo, como un martillo. Girá la mano lento a cada lado.','dumbbell pronation supination']],
+ tips:['En el front rack, dejá la barra en los dedos y levantá los codos.','Usá muñequeras para front squat pesado y handstands, no para todo.','Consultá si hay dolor puntual en un hueso, hinchazón o pérdida de fuerza para agarrar.']},
+{id:'completo',name:'Cuerpo completo',color:'#1d1b24',time:'12–15 min',when:'Días de descanso o al final del entrenamiento',
+ lead:'Las posiciones que más pide el CrossFit: sentadilla profunda, overhead y rotación de la espalda alta.',
+ ex:[
+ ['Gato-camello','8 lentos','Redondeá y hundí la espalda, vértebra por vértebra.','cat cow stretch'],
+ ['Thread the needle','8 por lado','En cuadrupedia, pasá un brazo por debajo del otro y después abrilo al techo.','thread the needle stretch'],
+ ['Perro boca abajo a cobra','6','Desde perro boca abajo, bajá la cadera y abrí el pecho. Volvé.','downward dog to cobra'],
+ ["World's greatest stretch",'5 por lado','Estocada, codo hacia el tobillo, después girá y llevá el brazo al techo.','worlds greatest stretch'],
+ ['Transiciones 90/90','8 por lado','Sentada con las piernas a 90°, girá las rodillas al otro lado con el torso alto.','90 90 hip switches'],
+ ['Rodilla a la pared','10 por lado','Llevá la rodilla a la pared sin despegar el talón. Clave para el clean.','knee to wall ankle mobility'],
+ ['Cossack squat','6 por lado','Piernas abiertas, bajá a un lado con el talón apoyado y la otra pierna estirada.','cossack squat'],
+ ['Sentadilla profunda con rotación','5 por lado','En sentadilla, una mano al piso y la otra al techo, girando el torso.','deep squat thoracic rotation'],
+ ['Pancake','45–60 seg','Piernas abiertas y estiradas, torso adelante desde la cadera con la espalda larga.','pancake stretch'],
+ ['Dislocaciones de hombro con PVC','10','Agarre ancho, pasá el PVC por arriba hacia atrás y volvé con brazos estirados.','pvc shoulder pass through'],
+ ['Dorsal en rack o banco','2×30 seg','Manos en el rack, cadera atrás y pecho hacia el piso.','lat stretch on bench']],
+ tips:['Con poco tiempo, hacé 2, 4, 6 y 10: son los que más se notan en el snatch y el clean.','Rinde más en caliente: al final del entrenamiento o después de 5 minutos de bici.']}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const q=s=>encodeURIComponent(s);
+let done={};try{done=JSON.parse(localStorage.getItem('mov-done')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('mov-done',JSON.stringify(done))}catch(e){}};
+let cur=Z[0].id;
+try{const h=location.hash.slice(1);if(Z.some(z=>z.id===h))cur=h}catch(e){}
+const nav=document.getElementById('nav');
+nav.innerHTML=Z.map(z=>`<button type="button" id="b-${z.id}" data-id="${z.id}">${esc(z.name)}</button>`).join('');
+const render=()=>{
+  const z=Z.find(x=>x.id===cur);
+  document.documentElement.style.setProperty('--z',z.color);
+  document.getElementById('t').textContent=z.name;
+  document.getElementById('d').textContent=z.lead;
+  for(const b of nav.children)b.setAttribute('aria-pressed',b.dataset.id===cur);
+  document.getElementById('intro').innerHTML=`<span><b>Duración:</b> ${esc(z.time)}</span><span><b>Cuándo:</b> ${esc(z.when)}</span>`;
+  document.getElementById('list').innerHTML=z.ex.map((e,i)=>{
+    const k=z.id+i,on=!!done[k];
+    return `<article class="st${on?' done':''}"><div class="n">${i+1}</div><h2>${esc(e[0])}</h2><div class="dose">${esc(e[1])}</div><p class="how">${esc(e[2])}</p>
+    <div class="acts"><a href="https://www.google.com/search?tbm=isch&q=${q(e[3])}" target="_blank" rel="noopener">Fotos</a><a class="v" href="https://www.youtube.com/results?search_query=${q(e[3])}" target="_blank" rel="noopener">Video</a>
+    <label class="chk"><input type="checkbox" id="c-${k}" data-k="${k}"${on?' checked':''}>Hecho</label></div></article>`}).join('');
+  document.getElementById('tips').innerHTML=`<h3>Tips</h3><ul>${z.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+  const n=z.ex.filter((e,i)=>done[z.id+i]).length;
+  document.getElementById('pb').style.width=(n/z.ex.length*100)+'%';
+  document.getElementById('pt').textContent=`${n} de ${z.ex.length} hechos`;
+};
+nav.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=b.dataset.id;try{history.replaceState(null,'','#'+cur)}catch(x){}render();window.scrollTo({top:0})});
+document.getElementById('list').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;if(e.target.checked)done[k]=1;else delete done[k];save();render()});
+document.getElementById('reset').addEventListener('click',()=>{const z=cur;Object.keys(done).forEach(k=>{if(k.startsWith(z))delete done[k]});save();render()});
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(Z.some(z=>z.id===h)){cur=h;render()}});
+render();
+}
+</script>
+</body>
+</html>
