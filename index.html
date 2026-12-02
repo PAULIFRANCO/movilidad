@@ -45,7 +45,24 @@ dialog#vid::backdrop{background:rgba(0,0,0,.75)}
 .vh{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 6px 6px 16px;font:700 16px Archivo,sans-serif}
 .vh button{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:600 15px Inter,sans-serif;cursor:pointer}
 .vw{aspect-ratio:16/9;background:#000}.vw iframe{width:100%;height:100%;border:0;display:block}
-.acts a,.play,.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;font:600 15px Inter,sans-serif;text-decoration:none}
+.tmb{cursor:pointer;background:transparent;color:var(--z);border:2px solid var(--z)!important}
+.tm{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(0,0,0,.12);padding:0 max(5vw,16px) calc(12px + env(safe-area-inset-bottom))}
+.tm[hidden]{display:none}
+.tmbar{height:6px;margin:0 calc(-1 * max(5vw,16px)) 10px;background:var(--line)}
+.tmbar i{display:block;height:100%;width:0;background:var(--z)}
+.tm.rest .tmbar i{background:var(--soft)}
+.tmrow{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1240px}
+.tmi{display:flex;flex-direction:column;line-height:1.3}
+.tmi b{font:700 16px Archivo,sans-serif}
+.tmi span{color:var(--soft);font-size:14px;font-weight:600}
+.tm.rest .tmi span{color:var(--z)}
+.tmt{font:800 clamp(40px,11vw,56px)/1 Archivo,sans-serif;font-variant-numeric:tabular-nums;color:var(--ink)}
+.tm.rest .tmt{color:var(--soft)}
+.tmc{display:grid;grid-template-columns:1fr 2fr 1fr 1fr;gap:8px;margin-top:10px;max-width:520px}
+.tmc button{min-height:48px;border-radius:10px;border:2px solid var(--line);background:transparent;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
+.tmc .pri{background:var(--z);border-color:var(--z);color:#fff;font-size:17px}
+body.tmon{padding-bottom:190px}
+.acts a,.play,.tmb,.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:10px;font:600 15px Inter,sans-serif;text-decoration:none}
 .acts a{background:var(--z);color:#fff}
 .acts a.v{background:transparent;color:var(--ink);border:2px solid var(--line)}
 .chk{margin-left:auto;cursor:pointer;color:var(--soft)}
@@ -63,7 +80,7 @@ footer{color:var(--soft);font-size:13px}
 <body>
 <header class="band">
   <h1 id="t">Movilidad y descarga</h1>
-  <p id="d">Elegí la zona, seguí los ejercicios en orden y tocá <b>Fotos</b> o <b>Video</b> para ver cómo se hace cada uno.</p>
+  <p id="d">Elegí la zona, seguí los ejercicios en orden y tocá <b>Ver video</b> para ver cómo se hace cada uno y <b>Timer</b> en los que van por tiempo.</p>
   <div class="prog"><div class="bar"><i id="pb"></i></div><span id="pt">0 de 0</span></div>
 </header>
 <nav id="nav" aria-label="Zonas"></nav>
@@ -77,6 +94,14 @@ footer{color:var(--soft);font-size:13px}
   <div class="vh"><b id="vt"></b><button type="button" id="vx" aria-label="Cerrar video">Cerrar</button></div>
   <div class="vw"><iframe id="vf" title="Video del ejercicio" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
 </dialog>
+<div id="tm" class="tm" hidden role="region" aria-label="Timer">
+  <div class="tmbar"><i id="tmb"></i></div>
+  <div class="tmrow">
+    <div class="tmi"><b id="tmn"></b><span id="tms" aria-live="polite"></span></div>
+    <div id="tmt" class="tmt">0:00</div>
+  </div>
+  <div class="tmc"><button type="button" id="tmm" aria-label="Restar 15 segundos">−15</button><button type="button" id="tmp" class="pri">Empezar</button><button type="button" id="tmpl" aria-label="Sumar 15 segundos">+15</button><button type="button" id="tmx">Cerrar</button></div>
+</div>
 <footer class="band">Los videos se ven acá mismo; las fotos se abren en Google Imágenes. Si un ejercicio duele de forma punzante, frená. Si el dolor dura más de dos semanas, baja a la pierna o viene con hormigueo, consultá con un kinesiólogo.</footer>
 <script>
 {
@@ -151,6 +176,15 @@ let cur=Z[0].id;
 try{const h=location.hash.slice(1);if(Z.some(z=>z.id===h))cur=h}catch(e){}
 const nav=document.getElementById('nav');
 nav.innerHTML=Z.map(z=>`<button type="button" id="b-${z.id}" data-id="${z.id}">${esc(z.name)}</button>`).join('');
+// Lee la dosis y arma el timer: "2×30–45 seg por lado" = 2 series × 2 lados de 30 seg. Sin "seg" ni "N min" no hay timer.
+const tparse=d=>{
+  let secs,sets=1,m=d.match(/(?:(\d+)×)?(\d+)(?:–\d+)?\s*seg/);
+  if(m){sets=+m[1]||1;secs=+m[2]}else{m=d.match(/^(\d+)(?:–\d+)?\s*min\b/);if(!m)return null;secs=m[1]*60}
+  let sides=/por (lado|pierna|brazo)/.test(d)?2:1;
+  if(/al centro \+ \d+ por lado/.test(d)){sets=3;sides=1}
+  const r=d.match(/(\d+) min de pausa/);
+  return {secs,sets,sides,rest:r?r[1]*60:15};
+};
 const render=()=>{
   const z=Z.find(x=>x.id===cur);
   document.documentElement.style.setProperty('--z',z.color);
@@ -161,7 +195,7 @@ const render=()=>{
   document.getElementById('list').innerHTML=z.ex.map((e,i)=>{
     const k=z.id+i,on=!!done[k];
     return `<article class="st${on?' done':''}"><div class="n">${i+1}</div><h2>${esc(e[0])}</h2><div class="dose">${esc(e[1])}</div><p class="how">${esc(e[2])}</p>
-    <div class="acts">${e[4]?`<button type="button" class="play" data-v="${esc(e[4])}" data-t="${esc(e[0])}">Ver video</button>`:''}<a class="v" href="https://www.google.com/search?tbm=isch&q=${q(e[3])}" target="_blank" rel="noopener">Fotos</a>
+    <div class="acts">${tparse(e[1])?`<button type="button" class="tmb" data-i="${i}">Timer</button>`:''}${e[4]?`<button type="button" class="play" data-v="${esc(e[4])}" data-t="${esc(e[0])}">Ver video</button>`:''}<a class="v" href="https://www.google.com/search?tbm=isch&q=${q(e[3])}" target="_blank" rel="noopener">Fotos</a>
     <label class="chk"><input type="checkbox" id="c-${k}" data-k="${k}"${on?' checked':''}>Hecho</label></div></article>`}).join('');
   document.getElementById('tips').innerHTML=`<h3>Tips</h3><ul>${z.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
   const n=z.ex.filter((e,i)=>done[z.id+i]).length;
@@ -178,6 +212,48 @@ document.getElementById('list').addEventListener('click',e=>{const b=e.target.cl
 document.getElementById('vx').addEventListener('click',()=>dlg.close());
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
 dlg.addEventListener('close',()=>{fr.src='about:blank'});
+// Timer: barra fija abajo. Cuenta por reloj real (no se atrasa si el celu frena la pestaña).
+const $=id=>document.getElementById(id),tm=$('tm');
+let T=null,iv=null,ac=null,wl=null;
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+const beep=(f,ms)=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.25;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+ms/1000)}catch(e){}};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const lock=async on=>{try{if(on&&!wl&&navigator.wakeLock)wl=await navigator.wakeLock.request('screen');if(!on&&wl){wl.release();wl=null}}catch(e){}};
+const label=()=>{const r=T.round,tot=T.sets*T.sides;
+  if(T.phase==='end')return 'Listo. Lo marqué como hecho.';
+  if(T.phase==='rest')return T.sides===2&&r%2===1?'Cambiá de lado':'Descanso';
+  const s=Math.ceil(r/T.sides),side=T.sides===2?` · lado ${(r-1)%2+1}`:'';
+  return tot===1?'En curso':`Serie ${s} de ${T.sets}${side}`};
+const draw=()=>{const left=T.running?Math.max(0,Math.ceil((T.end-Date.now())/1000)):T.left;
+  $('tmt').textContent=fmt(left);$('tms').textContent=label();
+  $('tmb').style.width=(T.phase==='end'?100:100-left/T.len*100)+'%';
+  tm.classList.toggle('rest',T.phase==='rest');
+  $('tmp').textContent=T.phase==='end'?'Repetir':T.running?'Pausa':T.started?'Seguir':'Empezar';return left};
+const phase=(p,len)=>{T.phase=p;T.len=len;T.left=len;T.end=Date.now()+len*1000};
+const tick=()=>{const left=draw();
+  if(T.running&&left<=3&&left>0&&left!==T.last){T.last=left;beep(660,120)}
+  if(!T.running||left>0)return;
+  const tot=T.sets*T.sides;
+  if(T.phase==='work'&&T.round<tot){const sw=T.sides===2&&T.round%2===1;phase('rest',sw?5:T.rest);beep(880,400);buzz(300)}
+  else if(T.phase==='rest'){T.round++;phase('work',T.secs);beep(990,250);buzz(150)}
+  else{T.phase='end';T.left=0;T.running=false;clearInterval(iv);lock(false);beep(990,700);buzz([300,150,300]);done[T.k]=1;save();render()}
+  T.last=null;draw()};
+const tstart=()=>{if(T.phase==='end'){T.round=1;phase('work',T.secs)}
+  if(!T.started){T.started=true;phase(T.phase,T.left)}else T.end=Date.now()+T.left*1000;
+  T.running=true;beep(1,1);lock(true);clearInterval(iv);iv=setInterval(tick,200);draw()};
+const tpause=()=>{T.left=Math.max(0,Math.ceil((T.end-Date.now())/1000));T.running=false;clearInterval(iv);lock(false);draw()};
+const topen=(z,i)=>{if(T&&T.running)tpause();
+  const e=z.ex[i],c=tparse(e[1]);
+  T={...c,k:z.id+i,round:1,phase:'work',len:c.secs,left:c.secs,running:false,started:false};
+  $('tmn').textContent=e[0];tm.hidden=false;document.body.classList.add('tmon');draw();$('tmp').focus()};
+$('list').addEventListener('click',e=>{const b=e.target.closest('.tmb');if(b)topen(Z.find(x=>x.id===cur),+b.dataset.i)});
+$('tmp').addEventListener('click',()=>T.running?tpause():tstart());
+const adj=d=>{if(T.phase==='end')return;if(T.phase==='work')T.secs=Math.max(5,T.secs+d);
+  if(T.running)T.end=Math.max(Date.now()+1000,T.end+d*1000);else T.left=Math.max(1,T.left+d);
+  T.len=Math.max(T.len+d,5);draw()};
+$('tmm').addEventListener('click',()=>adj(-15));$('tmpl').addEventListener('click',()=>adj(15));
+$('tmx').addEventListener('click',()=>{if(T&&T.running)tpause();tm.hidden=true;document.body.classList.remove('tmon');T=null});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&T&&T.running)lock(true)});
 document.getElementById('reset').addEventListener('click',()=>{const z=cur;Object.keys(done).forEach(k=>{if(k.startsWith(z))delete done[k]});save();render()});
 window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(Z.some(z=>z.id===h)){cur=h;render()}});
 render();
